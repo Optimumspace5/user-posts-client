@@ -1,4 +1,9 @@
-def get_user(user_id: int) -> dict:
+import httpx
+
+
+
+
+def get_user(client: httpx.Client, user_id: int) -> dict:
     """
     Fetches user data from the API.
 
@@ -8,11 +13,13 @@ def get_user(user_id: int) -> dict:
     Returns:
         dict: The user data.
     """
+    r = client.get(f"/users/{user_id}")
+    r.raise_for_status()
+    return r.json()
     # Placeholder implementation - replace with actual API call
-    return {"id": user_id, "name": f"User {user_id}", "email": f"user{user_id}@example.com"}
 
 
-def get_posts(user_id: int) -> list[dict[str, int|str]]:
+def get_posts(client: httpx.Client, user_id: int) -> list[dict[str, int|str]]:
     """
     Fetches posts for a specific user from the API.
 
@@ -22,13 +29,31 @@ def get_posts(user_id: int) -> list[dict[str, int|str]]:
     Returns:
         list[dict[str, int|str]]: The list of posts.
     """
-    # Placeholder implementation - replace with actual API call
-    return [
-        {"id": 1, "userId": user_id, "title": f"Post 1 by User {user_id}", "body": f"Content for Post 1 by User {user_id}"},
-        {"id": 2, "userId": user_id, "title": f"Post 2 by User {user_id}", "body": f"Content for Post 2 by User {user_id}"}
-    ]
 
+    r = client.get("/posts", params={"userId": user_id})
+    r.raise_for_status()
+    return r.json()
 
+def create_post(client: httpx.Client, user_id: int, title:str, body:str) -> dict[str, int|str]:
+    """
+    Creates a new post for a specific user.
+
+    Args:
+        user_id (int): The ID of the user for whom to create the post.
+        title (str): The title of the post.
+        body (str): The body content of the post.
+
+    Returns:
+        dict[str, int|str]: The created post data.
+    """
+    payload = {
+        "userId": user_id,
+        "title": title,
+        "body": body
+    }
+    r = client.post("/posts", json=payload)
+    r.raise_for_status()
+    return r.json()
 
 
 

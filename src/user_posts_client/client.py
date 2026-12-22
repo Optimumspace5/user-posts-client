@@ -1,9 +1,9 @@
 import httpx
+from user_posts_client.models import Post, User
 
 
 
-
-def get_user(client: httpx.Client, user_id: int) -> dict:
+def get_user(client: httpx.Client, user_id: int) -> User:
     """
     Fetches user data from the API.
 
@@ -11,15 +11,15 @@ def get_user(client: httpx.Client, user_id: int) -> dict:
         user_id (int): The ID of the user to fetch.
 
     Returns:
-        dict: The user data.
+        User: The user data.
     """
     r = client.get(f"/users/{user_id}")
     r.raise_for_status()
-    return r.json()
+    return User.model_validate(r.json())
     # Placeholder implementation - replace with actual API call
 
 
-def get_posts(client: httpx.Client, user_id: int) -> list[dict[str, int|str]]:
+def get_posts(client: httpx.Client, user_id: int) -> list[Post]:
     """
     Fetches posts for a specific user from the API.
 
@@ -27,14 +27,15 @@ def get_posts(client: httpx.Client, user_id: int) -> list[dict[str, int|str]]:
         user_id (int): The ID of the user whose posts to fetch.
 
     Returns:
-        list[dict[str, int|str]]: The list of posts.
+        list[Post]: The list of posts.
     """
 
     r = client.get("/posts", params={"userId": user_id})
     r.raise_for_status()
-    return r.json()
+    post = [Post.model_validate(post) for post in r.json()]
+    return post
 
-def create_post(client: httpx.Client, user_id: int, title:str, body:str) -> dict[str, int|str]:
+def create_post(client: httpx.Client, user_id: int, title:str, body:str) -> Post:
     """
     Creates a new post for a specific user.
 
@@ -44,7 +45,7 @@ def create_post(client: httpx.Client, user_id: int, title:str, body:str) -> dict
         body (str): The body content of the post.
 
     Returns:
-        dict[str, int|str]: The created post data.
+        Post: The validated post data
     """
     payload = {
         "userId": user_id,
@@ -53,7 +54,8 @@ def create_post(client: httpx.Client, user_id: int, title:str, body:str) -> dict
     }
     r = client.post("/posts", json=payload)
     r.raise_for_status()
-    return r.json()
+    P = Post.model_validate(r.json())
+    return P
 
 
 

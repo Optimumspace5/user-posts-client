@@ -2,6 +2,7 @@ import httpx
 from user_posts_client.client import get_user, get_posts, create_post
 
 def main() -> None:
+
     user_id = 1
     headers = {
             "Accept": "application/json",

@@ -12,7 +12,7 @@ def main() -> None:
     )
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logger.info("Application started.")
-    user_id = 999
+    user_id = 1
     headers = {
             "Accept": "application/json",
             "User-Agent": "user-posts-client/1.0"

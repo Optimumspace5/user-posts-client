@@ -1,29 +1,27 @@
-import httpx
-from user_posts_client.client import get_user, get_posts, create_post
-from pydantic import ValidationError
 import logging
+
+import httpx
+from pydantic import ValidationError
+
+from user_posts_client.client import create_post, get_posts, get_user
 
 logger = logging.getLogger(__name__)
 
+
 def main() -> None:
     logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s [%(levelname)s] %(message)s"
+        level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s"
     )
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logger.info("Application started.")
     user_id = 1
-    headers = {
-            "Accept": "application/json",
-            "User-Agent": "user-posts-client/1.0"
-        }
-    timeout = httpx.Timeout(
-         connect=3.0,
-            read=10.0,
-            write=10.0,
-            pool=10.0
-    )
-    with httpx.Client(base_url="https://jsonplaceholder.typicode.com", headers=headers, timeout=timeout) as client:
+    headers = {"Accept": "application/json", "User-Agent": "user-posts-client/1.0"}
+    timeout = httpx.Timeout(connect=3.0, read=10.0, write=10.0, pool=10.0)
+    with httpx.Client(
+        base_url="https://jsonplaceholder.typicode.com",
+        headers=headers,
+        timeout=timeout,
+    ) as client:
         try:
             user_data = get_user(client, user_id)
             user_posts = get_posts(client, user_id)
@@ -46,10 +44,11 @@ def main() -> None:
             logger.error("Unable to communicate with the server.")
             return
         except ValidationError as e:
-            logger.error("Received invalid data from the server: %s validation errors.", e.error_count())
+            logger.error(
+                "Received invalid data from the server: %s validation errors.",
+                e.error_count(),
+            )
             return
-
-
 
 
 if __name__ == "__main__":

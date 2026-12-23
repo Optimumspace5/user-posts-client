@@ -1,15 +1,13 @@
-from user_posts_client.models import Post
 import pytest
 from pydantic import ValidationError
 
+from user_posts_client.models import Post
+
+
 @pytest.fixture
 def valid_post_data():
-    return {
-        "id": 1,
-        "userId": 2,
-        "title": "Hello",
-        "body": "My first post"
-    }
+    return {"id": 1, "userId": 2, "title": "Hello", "body": "My first post"}
+
 
 def test_valid_post(valid_post_data: dict[str, int | str]) -> None:
     post = Post.model_validate(valid_post_data)
@@ -17,6 +15,7 @@ def test_valid_post(valid_post_data: dict[str, int | str]) -> None:
     assert post.userId == 2
     assert post.title == "Hello"
     assert post.body == "My first post"
+
 
 @pytest.mark.parametrize(
     "field, invalid_value",
@@ -26,10 +25,12 @@ def test_valid_post(valid_post_data: dict[str, int | str]) -> None:
         ("userId", 0),
         ("title", ""),
         ("title", "a" * 201),
-        ("body", "")
-    ]
+        ("body", ""),
+    ],
 )
-def test_invalid_post(valid_post_data: dict[str, int | str], field: str, invalid_value: int | str) -> None:
+def test_invalid_post(
+    valid_post_data: dict[str, int | str], field: str, invalid_value: int | str
+) -> None:
     post_data = valid_post_data
     post_data[field] = invalid_value
 

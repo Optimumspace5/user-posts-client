@@ -1,8 +1,11 @@
+import json
+
 import httpx
 import pytest
-import json
-from user_posts_client.client import get_posts, get_user, create_post
 from pydantic import ValidationError
+
+from user_posts_client.client import create_post, get_posts, get_user
+
 
 def handler(request: httpx.Request) -> httpx.Response:
     """
@@ -19,12 +22,9 @@ def handler(request: httpx.Request) -> httpx.Response:
     assert request.url.params["userId"] == "2"
     return httpx.Response(
         status_code=200,
-        json=[{"id":1,
-              "userId":2,
-              "title":"Hello",
-              "body":"My first post"}
-        ]
+        json=[{"id": 1, "userId": 2, "title": "Hello", "body": "My first post"}],
     )
+
 
 def create_post_handler(request: httpx.Request) -> httpx.Response:
     """
@@ -44,8 +44,9 @@ def create_post_handler(request: httpx.Request) -> httpx.Response:
     assert payload["body"] == "My first post"
     return httpx.Response(
         status_code=201,
-        json={"id": 101, "userId": 2, "title": "Hello", "body": "My first post"}
+        json={"id": 101, "userId": 2, "title": "Hello", "body": "My first post"},
     )
+
 
 def not_found_handler(request: httpx.Request) -> httpx.Response:
     """
@@ -59,6 +60,7 @@ def not_found_handler(request: httpx.Request) -> httpx.Response:
     """
     return httpx.Response(status_code=404)
 
+
 def timeout_handler(request: httpx.Request) -> httpx.Response:
     """
     A simple HTTP request handler that simulates a timeout by raising a TimeoutException.
@@ -70,6 +72,7 @@ def timeout_handler(request: httpx.Request) -> httpx.Response:
         httpx.TimeoutException: Simulates a timeout scenario.
     """
     raise httpx.ReadTimeout("Simulated timeout", request=request)
+
 
 def test_create_post_success() -> None:
     """
@@ -104,10 +107,8 @@ def invalid_data_handler(request: httpx.Request) -> httpx.Response:
     Returns:
         httpx.Response: The HTTP response with status code 200 and invalid JSON data.
     """
-    return httpx.Response(
-        status_code=200,
-         json={"id": 1, "name": "John"}
-    )
+    return httpx.Response(status_code=200, json={"id": 1, "name": "John"})
+
 
 def test_get_user_invalid_data() -> None:
     """
@@ -124,6 +125,7 @@ def test_get_user_invalid_data() -> None:
         user_id = 1
         pytest.raises(ValidationError, get_user, client, user_id)
 
+
 def test_get_user_timeout() -> None:
     """
     Test the get_user function to ensure it raises a TimeoutException when the request times out.
@@ -139,6 +141,7 @@ def test_get_user_timeout() -> None:
         user_id = 1
         pytest.raises(httpx.TimeoutException, get_user, client, user_id)
 
+
 def test_get_user_not_found() -> None:
     """
     Test the get_user function to ensure it raises an HTTPStatusError when the user is not found.
@@ -153,6 +156,7 @@ def test_get_user_not_found() -> None:
     with httpx.Client(transport=transport, base_url="https://example.com") as client:
         user_id = 999
         pytest.raises(httpx.HTTPStatusError, get_user, client, user_id)
+
 
 def test_get_posts_success() -> None:
     """

@@ -1,6 +1,6 @@
 import httpx
-from user_posts_client.models import Post, User
 
+from user_posts_client.models import Post, User
 
 
 def get_user(client: httpx.Client, user_id: int) -> User:
@@ -35,7 +35,8 @@ def get_posts(client: httpx.Client, user_id: int) -> list[Post]:
     post = [Post.model_validate(post) for post in r.json()]
     return post
 
-def create_post(client: httpx.Client, user_id: int, title:str, body:str) -> Post:
+
+def create_post(client: httpx.Client, user_id: int, title: str, body: str) -> Post:
     """
     Creates a new post for a specific user.
 
@@ -47,20 +48,8 @@ def create_post(client: httpx.Client, user_id: int, title:str, body:str) -> Post
     Returns:
         Post: The validated post data
     """
-    payload = {
-        "userId": user_id,
-        "title": title,
-        "body": body
-    }
+    payload = {"userId": user_id, "title": title, "body": body}
     r = client.post("/posts", json=payload)
     r.raise_for_status()
     P = Post.model_validate(r.json())
     return P
-
-
-
-
-
-
-
-

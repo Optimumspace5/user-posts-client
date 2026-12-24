@@ -1,4 +1,5 @@
 import json
+from sys import exc_info
 
 import httpx
 import pytest
@@ -155,7 +156,10 @@ def test_get_user_not_found() -> None:
     transport = httpx.MockTransport(not_found_handler)
     with httpx.Client(transport=transport, base_url="https://example.com") as client:
         user_id = 999
-        pytest.raises(httpx.HTTPStatusError, get_user, client, user_id)
+        with pytest.raises(httpx.HTTPStatusError) as exc_info:
+            get_user(client, user_id)
+
+        assert exc_info.value.response.status_code == 404
 
 
 def test_get_posts_success() -> None:

@@ -1,5 +1,4 @@
 import json
-from sys import exc_info
 
 import httpx
 import pytest
